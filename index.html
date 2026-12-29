@@ -147,7 +147,35 @@ async function excel(file){let b=new Uint8Array(await file.arrayBuffer()),v=new 
 while(i+46<b.length&&w(i)==0x02014b50){let n=decode(b.slice(i+46,i+46+u(i+28)));if(['xl/sharedStrings.xml','xl/worksheets/sheet1.xml'].includes(n)){let p=w(i+42),start=p+30+u(p+26)+u(p+28),data=b.slice(start,start+w(i+20));if(w(i+24)>15000000)throw Error('File too large');let txt=u(i+10)==0?decode(data):await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();docs[n]=new DOMParser().parseFromString(txt,'application/xml')}i+=46+u(i+28)+u(i+30)+u(i+32)}
 let strings=[...docs['xl/sharedStrings.xml']?.querySelectorAll('si')||[]].map(x=>x.textContent);return [...docs['xl/worksheets/sheet1.xml'].querySelectorAll('row')].map(r=>{let a=[];for(let c of r.querySelectorAll('c')){let v=c.textContent;a[c.getAttribute('r').charCodeAt(0)-65]=c.getAttribute('t')=='s'?strings[+v]:v}return a})}
 function personalize(){modal('Wedding details',field('First name','first',D.first,'text','required maxlength=40')+field('Second name','second',D.second,'text','required maxlength=40')+field('Wedding date','date',D.date,'date','required'),x=>{Object.assign(D,x);actor=x.first;write('actor',actor);save('Wedding details updated')})}
-function settings(){return panel('Wedding settings','<div class=wrap>'+B('Wedding details','personalize()')+num('Combined guest capacity','capacity',D.capacity,1)+B('Apply',"let x=$('[name=capacity]');if(x.reportValidity()){D.capacity=+x.value;save('Capacity changed')}")+'<label>Editor label'+sel(D.first?[D.first,D.second]:['Planner 1','Planner 2'],actor,"actor=this.value;write('actor',actor)")+'</label>'+B('Toggle theme',"write('theme',document.body.className?'':'dark');render()")+'</div>')+panel('Google Sheets','<div class=stack><p id=cloudtext>'+syncLabel()+'</p><small>Auto-sync checks every 20 seconds while this tab is active and resumes after a reload while your Google session is valid. Use a private browser profile. Disconnect to stop automatic reconnection.</small><label><span><input type=checkbox '+(read("renew")!=="0"?"checked":"")+' onchange="write(&quot;renew&quot;,this.checked?1:0)"> Renew Google access on my next edit when needed</span></label><small>Google may briefly open a sign-in window. Your changes stay on this device until synced.</small>'+field('Google OAuth client ID','client',read('client')||'')+field('Spreadsheet ID','sheet',read('sheet')||'')+'<div class=wrap>'+B('Connect Google','connect()','primary')+B('Create new spreadsheet','connect(true)')+B('Sync now','sync()')+B('Disconnect','disconnect()')+'</div><small>Create once with the owner’s Google account. This ignores the old spreadsheet ID. Other devices should connect using the new ID. The Sheets permission covers all spreadsheets accessible to the account.</small>'+(read('created')&&read('created')==read('sheet')?'<a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(read('created'))+'/edit">Open new spreadsheet to share</a>':'')+'</div>')+panel('Guest import & backups','<div class=wrap>'+B('Guest CSV / template','guestCSV()')+B('Back up all plans','backup()')+B(demo?'Exit demo':'Explore demo','testData()')+'</div><label class=sp>Import guests (.xlsx or CSV) or restore a JSON backup<input type=file accept=".xlsx,.csv,.json" onchange="importFile(this.files[0])"></label><small>Use the template headings on the first sheet. Adults includes the main guest. Each child uses one seat.</small>')+panel('Recent changes',D.log.slice(0,30).map(([t,a,m])=>'<p>'+E(m)+' <small>'+E(a)+' · '+new Date(t).toLocaleString()+'</small></p>').join('')||'No changes yet.')}
+let pair=null
+function receiveSetup(){
+ if(!location.hash.startsWith('#pair='))return false
+ const match=/^#pair=([0-9]{5,22}-[a-z0-9_-]{8,120})\.([A-Za-z0-9_-]{20,160})$/.exec(location.hash)
+ history.replaceState(null,'',location.pathname+location.search)
+ if(!match){notify('Incomplete setup link. Copy a fresh link from Settings.');return false}
+ const client=match[1]+'.apps.googleusercontent.com',sheet=match[2]
+ if(read('sheet')||read('client')){
+  if(read('sheet')===sheet&&read('client')===client){page='Settings';return true}
+  if(read('sheet')&&read('sheet')!==sheet||read('client')&&read('client')!==client){
+   notify('A different connection is saved here. Your settings are unchanged.')
+   return false
+  }
+ }
+ pair={client,sheet}
+ page='Settings'
+ return true
+}
+async function copySetup(){
+ const client=read('client')||'',sheet=read('sheet')||''
+ const m=/^([0-9]{5,22}-[a-z0-9_-]{8,120})\.apps\.googleusercontent\.com$/.exec(client)
+ if(!m||!/^[-\w]{20,160}$/.test(sheet)||!rev||!token||demo)return notify('Sync your existing spreadsheet first.')
+ const url=location.origin+location.pathname+'#pair='+m[1]+'.'+sheet
+ try{await navigator.clipboard.writeText(url);notify('Setup link copied. Share only with your co-planner.')}
+ catch{modal('Copy setup link','<p>Share only with your co-planner. Google sign-in is still required.</p><input readonly style="width:100%" value="'+E(url)+'" onclick="this.select()">');dlg.querySelector('input').select()}
+}
+window.addEventListener('hashchange',()=>{if(receiveSetup())render()})
+
+function settings(){return panel('Wedding settings','<div class=wrap>'+B('Wedding details','personalize()')+num('Combined guest capacity','capacity',D.capacity,1)+B('Apply',"let x=$('[name=capacity]');if(x.reportValidity()){D.capacity=+x.value;save('Capacity changed')}")+'<label>Editor label'+sel(D.first?[D.first,D.second]:['Planner 1','Planner 2'],actor,"actor=this.value;write('actor',actor)")+'</label>'+B('Toggle theme',"write('theme',document.body.className?'':'dark');render()")+'</div>')+panel('Google Sheets','<div class=stack><p id=cloudtext>'+syncLabel()+'</p><small>Auto-sync checks every 20 seconds while this tab is active and resumes after a reload while your Google session is valid. Use a private browser profile. Disconnect to stop automatic reconnection.</small><label><span><input type=checkbox '+(read("renew")!=="0"?"checked":"")+' onchange="write(&quot;renew&quot;,this.checked?1:0)"> Renew Google access on my next edit when needed</span></label><small>Google may briefly open a sign-in window. Your changes stay on this device until synced.</small>'+(pair?'<div class="panel stack"><b>Both IDs are filled in</b><span>Use Connect Google with the account invited to this spreadsheet. Only continue if you trust the person who sent the link.</span></div>':'')+field('Google OAuth client ID','client',pair?.client||read('client')||'')+field('Spreadsheet ID','sheet',pair?.sheet||read('sheet')||'')+'<div class=wrap>'+B('Connect Google','connect()','primary')+(pair?'':B('Create new spreadsheet','connect(true)'))+B('Sync now','sync()')+B('Disconnect','disconnect()')+'</div><small>The Sheets permission covers all spreadsheets accessible to the account.</small>'+(pair?'':('<div class="wrap">'+B('Copy device setup link','copySetup()')+'<small>Use this link on another device to fill both IDs. Share privately. Each person still needs Google access.</small></div>'))+(read('created')&&read('created')==read('sheet')?'<a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(read('created'))+'/edit">Open new spreadsheet to share</a>':'')+'</div>')+panel('Guest import & backups','<div class=wrap>'+B('Guest CSV / template','guestCSV()')+B('Back up all plans','backup()')+B(demo?'Exit demo':'Explore demo','testData()')+'</div><label class=sp>Import guests (.xlsx or CSV) or restore a JSON backup<input type=file accept=".xlsx,.csv,.json" onchange="importFile(this.files[0])"></label><small>Use the template headings on the first sheet. Adults includes the main guest. Each child uses one seat.</small>')+panel('Recent changes',D.log.slice(0,30).map(([t,a,m])=>'<p>'+E(m)+' <small>'+E(a)+' · '+new Date(t).toLocaleString()+'</small></p>').join('')||'No changes yet.')}
 let token='',busy=false,timer,cloud='Saved on this device',root='',sheets={},rev=+(read('revision')||0)
 let expires=0,expiryTimer,connecting=false,paused=false,restoring=false,retryAt=0,failures=0,attempt=0,loadingGoogle=false
 const sessionKey=ns+'tab-session',configured=()=>!!read('client')&&!!read('sheet')&&read('paused')!=='1'
@@ -292,6 +320,14 @@ async function connect(create=false,renew=false){
  }
  if(version!==attempt||!token)return
  root=endpoint+'/'+db
+ if(pair&&!create){
+  try{
+   const state=await api('/values/State!A2')
+   if(version!==attempt)return
+   if(!(+state.values?.[0]?.[0]>0))throw Error('This sheet has no saved plan. Check the setup link.')
+  }catch(e){if(version!==attempt)return;forget();connecting=false;paused=true;cloudState(e.message);notify(cloud);return}
+ }
+ pair=null
  write('client',id)
  if(read('sheet')!=db){rev=0;write('sheet',db);write('revision','0')}
  write('paused','0');failures=0;retryAt=0;connecting=false
@@ -339,5 +375,5 @@ window.onstorage=e=>{
  if(e.key==ns+'revision')rev=+(read('revision')||0)
  if(e.key==ns+KEY&&!demo&&e.newValue){if(dlg.open)closeDlg();D=JSON.parse(e.newValue);undo=[];redo=[];render();notify('Updated from another tab')}
 }
-bind();render();resume()
+receiveSetup();bind();render();resume()
 </script></html>
