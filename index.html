@@ -230,7 +230,25 @@ const creationGate=(()=>{
  return {ask,consume,lock}
 })()
 
-function settings(){return panel('Wedding settings','<div class=wrap>'+B('Wedding details','personalize()')+num('Combined guest capacity','capacity',D.capacity,1)+B('Apply',"let x=$('[name=capacity]');if(x.reportValidity()){D.capacity=+x.value;save('Capacity changed')}")+'<label>Editor label'+sel(D.first?[D.first,D.second]:['Planner 1','Planner 2'],actor,"actor=this.value;write('actor',actor)")+'</label>'+B('Toggle theme',"write('theme',document.body.className?'':'dark');render()")+'</div>')+panel('Google Sheets','<div class=stack><p id=cloudtext>'+syncLabel()+'</p><small>Auto-sync checks every 20 seconds while this tab is active and resumes after a reload while your Google session is valid. Use a private browser profile. Disconnect to stop automatic reconnection.</small><label><span><input type=checkbox '+(read("renew")!=="0"?"checked":"")+' onchange="write(&quot;renew&quot;,this.checked?1:0)"> Renew Google access on my next edit when needed</span></label><small>Google may briefly open a sign-in window. Your changes stay on this device until synced.</small>'+(pair?'<div class="panel stack"><b>Both IDs are filled in</b><span>Use Connect Google with the account invited to this spreadsheet. Only continue if you trust the person who sent the link.</span></div>':'')+field('Google OAuth client ID','client',pair?.client||read('client')||'')+field('Spreadsheet ID','sheet',pair?.sheet||read('sheet')||'')+'<div class=wrap>'+B('Connect Google','connect()','primary')+(pair?'':'<button type=button id=createSheet disabled onclick="connect(true)">Create new spreadsheet</button><button type=button id=unlockCreation onclick="creationGate.ask()">Unlock with PIN</button>')+B('Sync now','sync()')+B('Disconnect','disconnect()')+'</div><small>The Sheets permission covers all spreadsheets accessible to the account.</small>'+(pair?'':('<div class="wrap">'+B('Copy device setup link','copySetup()')+'<small>Use this link on another device to fill both IDs. Share privately. Each person still needs Google access.</small></div>'))+(read('created')&&read('created')==read('sheet')?'<a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(read('created'))+'/edit">Open new spreadsheet to share</a>':'')+'</div>')+panel('Guest import & backups','<div class=wrap>'+B('Guest CSV / template','guestCSV()')+B('Back up all plans','backup()')+B(demo?'Exit demo':'Explore demo','testData()')+'</div><label class=sp>Import guests (.xlsx or CSV) or restore a JSON backup<input type=file accept=".xlsx,.csv,.json" onchange="importFile(this.files[0])"></label><small>Use the template headings on the first sheet. Adults includes the main guest. Each child uses one seat.</small>')+panel('Recent changes',D.log.slice(0,30).map(([t,a,m])=>'<p>'+E(m)+' <small>'+E(a)+' · '+new Date(t).toLocaleString()+'</small></p>').join('')||'No changes yet.')}
+function preferredAccount(){
+ return '<label>Preferred Google account on this browser<input type=email maxlength=254 autocomplete=off autocapitalize=none spellcheck=false placeholder="Your Google email (optional)" id=preferredEmail value="'+E(read('preferredEmail')||'')+'"></label><div class=wrap>'+B('Save preference','savePreference(true)','mini')+B('Forget account','clearPreference()','mini')+'</div><small>Google can skip account selection when this account is signed in. The address stays in this browser and goes to Google when connecting. It is excluded from setup links and backups.</small>'
+}
+function savePreference(show=false){
+ const field=$('#preferredEmail')
+ if(!field)return true
+ field.value=field.value.trim()
+ if(!field.reportValidity())return false
+ if(field.value)write('preferredEmail',field.value)
+ else localStorage.removeItem(ns+'preferredEmail')
+ if(show)notify(field.value?'Saved for the next Google connection':'Account preference cleared')
+ return true
+}
+function clearPreference(){
+ $('#preferredEmail').value=''
+ savePreference()
+ notify('Preference cleared. Use Connect Google to choose an account.')
+}
+function settings(){return panel('Wedding settings','<div class=wrap>'+B('Wedding details','personalize()')+num('Combined guest capacity','capacity',D.capacity,1)+B('Apply',"let x=$('[name=capacity]');if(x.reportValidity()){D.capacity=+x.value;save('Capacity changed')}")+'<label>Editor label'+sel(D.first?[D.first,D.second]:['Planner 1','Planner 2'],actor,"actor=this.value;write('actor',actor)")+'</label>'+B('Toggle theme',"write('theme',document.body.className?'':'dark');render()")+'</div>')+panel('Google Sheets','<div class=stack><p id=cloudtext>'+syncLabel()+'</p><small>Auto-sync checks every 20 seconds while this tab is active and resumes after a reload while your Google session is valid. Use a private browser profile. Disconnect to stop automatic reconnection.</small><label><span><input type=checkbox '+(read("renew")!=="0"?"checked":"")+' onchange="write(&quot;renew&quot;,this.checked?1:0)"> Renew Google access on my next edit when needed</span></label><small>Google may briefly open a sign-in window. Your changes stay on this device until synced.</small>'+(pair?'<div class="panel stack"><b>Both IDs are filled in</b><span>Use Connect Google with the account invited to this spreadsheet. Only continue if you trust the person who sent the link.</span></div>':'')+preferredAccount()+field('Google OAuth client ID','client',pair?.client||read('client')||'')+field('Spreadsheet ID','sheet',pair?.sheet||read('sheet')||'')+'<div class=wrap>'+B('Connect Google','connect()','primary')+(pair?'':'<button type=button id=createSheet disabled onclick="connect(true)">Create new spreadsheet</button><button type=button id=unlockCreation onclick="creationGate.ask()">Unlock with PIN</button>')+B('Sync now','sync()')+B('Disconnect','disconnect()')+'</div><small>The Sheets permission covers all spreadsheets accessible to the account.</small>'+(pair?'':('<div class="wrap">'+B('Copy device setup link','copySetup()')+'<small>Use this link on another device to fill both IDs. Share privately. Each person still needs Google access.</small></div>'))+(read('created')&&read('created')==read('sheet')?'<a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(read('created'))+'/edit">Open new spreadsheet to share</a>':'')+'</div>')+panel('Guest import & backups','<div class=wrap>'+B('Guest CSV / template','guestCSV()')+B('Back up all plans','backup()')+B(demo?'Exit demo':'Explore demo','testData()')+'</div><label class=sp>Import guests (.xlsx or CSV) or restore a JSON backup<input type=file accept=".xlsx,.csv,.json" onchange="importFile(this.files[0])"></label><small>Use the template headings on the first sheet. Adults includes the main guest. Each child uses one seat.</small>')+panel('Recent changes',D.log.slice(0,30).map(([t,a,m])=>'<p>'+E(m)+' <small>'+E(a)+' · '+new Date(t).toLocaleString()+'</small></p>').join('')||'No changes yet.')}
 let token='',busy=false,timer,cloud='Saved on this device',root='',sheets={},rev=+(read('revision')||0)
 let expires=0,expiryTimer,connecting=false,paused=false,restoring=false,retryAt=0,failures=0,attempt=0,loadingGoogle=false
 const sessionKey=ns+'tab-session',configured=()=>!!read('client')&&!!read('sheet')&&read('paused')!=='1'
@@ -349,17 +367,19 @@ async function connect(create=false,renew=false){
  let id=renew?read('client'):$('[name=client]').value.trim(),db=renew?read('sheet'):$('[name=sheet]').value.trim()
  if(location.protocol!='https:'&&location.hostname!='localhost')return alert('Google sign-in needs a hosted HTTPS page or localhost.')
  if(!id?.endsWith('.apps.googleusercontent.com')||(!create&&(!db||!/^[-\w]+$/.test(db))))return alert('Enter a valid Google OAuth client ID'+(create?'':' and spreadsheet ID'))
+ if(!create&&!savePreference())return
+ const hint=create?'':read('preferredEmail')||''
  if(!loadGoogle(true))return
  if(create&&!confirm('Create a new wedding spreadsheet in the Google account you choose? The old file will stay untouched. Only one planner should do this.'))return
  const version=++attempt
  connecting=true;paused=false;forget();cloudState('Waiting for Google…')
  const cancel=()=>{
   if(version!==attempt)return
-  ++attempt;connecting=false;paused=true;cloudState('Sign-in paused · saved locally');notify('Use Reconnect to resume Google sync')
+  ++attempt;connecting=false;paused=true;cloudState('Sign-in paused · saved locally');notify(hint?'Check your preferred email or use Forget account in Settings.':'Use Reconnect to resume Google sync')
  }
  let watchdog=setTimeout(cancel,120000)
  try{
- google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/spreadsheets',prompt:renew?'':'select_account',error_callback:()=>{clearTimeout(watchdog);cancel()},callback:async r=>{
+ google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/spreadsheets',prompt:(hint||renew)?'':'select_account',...(hint?{login_hint:hint}:{}),error_callback:()=>{clearTimeout(watchdog);cancel()},callback:async r=>{
  clearTimeout(watchdog)
  if(version!==attempt)return
  if(!r.access_token||demo||busy)return cancel()
