@@ -6,8 +6,8 @@ h1,h2,h3,p{margin:0}h1,h2,h3,.serif,strong{font:normal 28px/1.2 Georgia,serif;le
 @media(max-width:990px){aside{display:none;width:228px}aside.open{display:flex}aside.open+#shade{display:block;position:fixed;inset:0;background:#13281e66;z-index:4}main{margin:0}#menuButton{display:flex;padding:5px}.hero h1{font-size:39px}}
 @media(max-width:740px){.pair{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.desktop{display:none}header{padding:13px 3%;gap:6px}header h1{font-size:21px}header .row{gap:5px}header select,header button{padding:8px;font-size:12px;max-width:93px}article{padding-top:15px}.hero{padding:24px 5%;display:block}.hero h1{font-size:clamp(28px,7.8vw,38px);letter-spacing:-1px}.hero>svg{width:145%;left:-28%;opacity:.48}.count{margin:16px 0 0;display:flex;align-items:center;gap:8px}.count .serif{font-size:29px}.hero .eyebrow{font-size:10px}.metric{padding:12px}.metric .bubble{width:28px;height:28px}.metric small{font-size:11px}.metric strong{font-size:27px}.metric .row{font-size:12px}h2{font-size:20px}.donut{width:110px}.panel .row{gap:7px}.grid{gap:12px}dialog{padding:17px}form{gap:10px}input,select{padding:9px;min-width:0}.wrap{gap:7px}.board{height:60vh}}
 @media print{aside,header,button,.noprint,#toast{display:none!important}main{margin:0}.scroll,.board{overflow:visible;height:auto}body{--bg:white!important;--card:white!important;--ink:black!important;--mut:#444!important;print-color-adjust:exact}.obj{display:flex!important}.panel,tr{break-inside:avoid}article{padding:0}table{white-space:normal;font-size:11px}}
-</style>
-<aside></aside><div id=shade onclick="menu()"></div><main><header></header><article></article></main><dialog></dialog><div id=toast hidden></div>
+#connection:not([hidden]){display:flex;gap:10px;justify-content:center;align-items:center;padding:9px 4%;background:var(--soft);font-size:13px}@media print{#connection{display:none!important}}</style>
+<aside></aside><div id=shade onclick="menu()"></div><main><header></header><div id="connection" class="noprint" hidden></div><article></article></main><dialog></dialog><div id=toast hidden></div>
 <script>
 const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)], E=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), uid=()=>crypto.randomUUID().slice(0,12), copy=structuredClone, sum=(a,f)=>a.reduce((s,g)=>s+f(g),0), clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
 const paths={Dashboard:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',Guests:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 3a4 4 0 0 1 0 8 M18 14q4 1 4 6',Selection:'M5 3h14v18H5z M8 12l3 3 6-7',Categories:'M3 3h9l10 10-9 9L3 12z M7 7h1v1H7z',Invitations:'M2 5h20v14H2z M2 6l10 8L22 6',Seating:'M5 12V5q0-2 2-2h10q2 0 2 2v7 M3 11v6h18v-6 M5 17v4m14-4v4 M4 13h16',Relationships:'M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6z','Check-in':'M3 12l6 6L21 5',Reports:'M4 3v18h17M9 15v-5m5 5V4m5 11V8',Settings:'M12 2l9 5v10l-9 5-9-5V7z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',plus:'M12 4v16M4 12h16',date:'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18',menu:'M3 6h18M3 12h18M3 18h18',arrow:'M4 12h16m-6-6 6 6-6 6',close:'M6 6l12 12M6 18 18 6'}
@@ -42,7 +42,7 @@ pi=li=0;undo=[];redo=[];go('Dashboard')}
 const pages=['Dashboard','Guests','Selection','Categories','Invitations','Seating','Relationships','Check-in','Reports','Settings'], titles=['Dashboard','Guest directory','Guest selection','Categories','Invitations','Seating planner','Relationships','Check-in','Reports','Settings']
 function render(){bind();document.body.className=read('theme')||'';$('aside').innerHTML='<div class=brand><svg width="64" height="45" fill="none" stroke="#b78b48" stroke-width="1.6"><circle cx="23" cy="27" r="15"/><circle cx="41" cy="27" r="15"/><path d="M32 14 25 6 29 2h6l4 4zM25 6h14M29 2l3 12 3-12"/></svg><div class=serif>Our Big Day</div><div class=eyebrow>Wedding planner</div></div><nav>'+pages.map((p,i)=>(i==1||i==5||i==8?'<div class=eyebrow>'+({1:'Guest planning',5:'Wedding day',8:'Manage'})[i]+'</div>':'')+B(I(p)+titles[i],"go('"+p+"')",p==page?'on':'')).join('')+'</nav><div class=profile><div class=row><span class=bubble>'+I("Relationships")+'</span><div>'+E(D.first?D.first+" & "+D.second:"Wedding planner")+'<br><small id=sync>'+syncLabel()+'</small></div></div></div>'
 $('header').innerHTML='<div class=row>'+B(I('menu'),'menu()','plain" id="menuButton" aria-label="Menu')+'<h1>'+titles[pages.indexOf(page)]+'</h1></div><div class=row>'+sel(D.plans.map((p,i)=>[i,p.name]),pi,'switchPlan(+this.value)')+B(I('plus')+'Add guest','edit()','primary')+'</div>'
-$('article').innerHTML='<div class=grid>'+(demo?'<div class=between><b>Sample data · Changes are temporary</b>'+B('Exit demo','testData()','mini')+'</div>':'')+([dashboard,directory,directory,categories,directory,seating,relations,directory,reports,settings][pages.indexOf(page)]())+'</div>';if(page=='Seating')wire();if(page=='Settings'&&location.protocol=='https:'&&!demo)loadGoogle(false)}
+$('article').innerHTML='<div class=grid>'+(demo?'<div class=between><b>Sample data · Changes are temporary</b>'+B('Exit demo','testData()','mini')+'</div>':'')+([dashboard,directory,directory,categories,directory,seating,relations,directory,reports,settings][pages.indexOf(page)]())+'</div>';connectionUI();if(page=='Seating')wire();if(page=='Settings'&&location.protocol=='https:'&&!demo)loadGoogle(false)}
 function switchPlan(i){query='';pi=i;li=0;undo=[];redo=[];focus='';render()}
 function bar(v,m,c='#668b72'){return '<div class=track><i style="background:'+c+';width:'+Math.min(100,100*v/(m||1))+'%"></i></div>'}
 const panel=(t,html,extra='')=>'<section class=panel><div class=between><h2>'+t+'</h2>'+extra+'</div><div class=sp>'+html+'</div></section>', jump=(t,p)=>B(t+I('arrow'),"go('"+p+"')",'link'), table=(cols,rows)=>'<div class=scroll><table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>',tr=a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>'
@@ -147,19 +147,97 @@ async function excel(file){let b=new Uint8Array(await file.arrayBuffer()),v=new 
 while(i+46<b.length&&w(i)==0x02014b50){let n=decode(b.slice(i+46,i+46+u(i+28)));if(['xl/sharedStrings.xml','xl/worksheets/sheet1.xml'].includes(n)){let p=w(i+42),start=p+30+u(p+26)+u(p+28),data=b.slice(start,start+w(i+20));if(w(i+24)>15000000)throw Error('File too large');let txt=u(i+10)==0?decode(data):await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();docs[n]=new DOMParser().parseFromString(txt,'application/xml')}i+=46+u(i+28)+u(i+30)+u(i+32)}
 let strings=[...docs['xl/sharedStrings.xml']?.querySelectorAll('si')||[]].map(x=>x.textContent);return [...docs['xl/worksheets/sheet1.xml'].querySelectorAll('row')].map(r=>{let a=[];for(let c of r.querySelectorAll('c')){let v=c.textContent;a[c.getAttribute('r').charCodeAt(0)-65]=c.getAttribute('t')=='s'?strings[+v]:v}return a})}
 function personalize(){modal('Wedding details',field('First name','first',D.first,'text','required maxlength=40')+field('Second name','second',D.second,'text','required maxlength=40')+field('Wedding date','date',D.date,'date','required'),x=>{Object.assign(D,x);actor=x.first;write('actor',actor);save('Wedding details updated')})}
-function settings(){return panel('Wedding settings','<div class=wrap>'+B('Wedding details','personalize()')+num('Combined guest capacity','capacity',D.capacity,1)+B('Apply',"let x=$('[name=capacity]');if(x.reportValidity()){D.capacity=+x.value;save('Capacity changed')}")+'<label>Editor label'+sel(D.first?[D.first,D.second]:['Planner 1','Planner 2'],actor,"actor=this.value;write('actor',actor)")+'</label>'+B('Toggle theme',"write('theme',document.body.className?'':'dark');render()")+'</div>')+panel('Google Sheets','<div class=stack><p id=cloudtext>'+syncLabel()+'</p><small>This device keeps a local copy. Use a private browser profile. Google access requires a configured HTTPS site and a Google OAuth web client. Only connect the dedicated wedding spreadsheet.</small>'+field('Google OAuth client ID','client',read('client')||'')+field('Spreadsheet ID','sheet',read('sheet')||'')+'<div class=wrap>'+B('Connect Google','connect()','primary')+B('Create new spreadsheet','connect(true)')+B('Sync now','sync()')+B('Disconnect','disconnect()')+'</div><small>Create once with the owner’s Google account. This ignores the old spreadsheet ID. Other devices should connect using the new ID. The Sheets permission covers all spreadsheets accessible to the account.</small>'+(read('created')&&read('created')==read('sheet')?'<a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(read('created'))+'/edit">Open new spreadsheet to share</a>':'')+'</div>')+panel('Guest import & backups','<div class=wrap>'+B('Guest CSV / template','guestCSV()')+B('Back up all plans','backup()')+B(demo?'Exit demo':'Explore demo','testData()')+'</div><label class=sp>Import guests (.xlsx or CSV) or restore a JSON backup<input type=file accept=".xlsx,.csv,.json" onchange="importFile(this.files[0])"></label><small>Use the template headings on the first sheet. Adults includes the main guest. Each child uses one seat.</small>')+panel('Recent changes',D.log.slice(0,30).map(([t,a,m])=>'<p>'+E(m)+' <small>'+E(a)+' · '+new Date(t).toLocaleString()+'</small></p>').join('')||'No changes yet.')}
+function settings(){return panel('Wedding settings','<div class=wrap>'+B('Wedding details','personalize()')+num('Combined guest capacity','capacity',D.capacity,1)+B('Apply',"let x=$('[name=capacity]');if(x.reportValidity()){D.capacity=+x.value;save('Capacity changed')}")+'<label>Editor label'+sel(D.first?[D.first,D.second]:['Planner 1','Planner 2'],actor,"actor=this.value;write('actor',actor)")+'</label>'+B('Toggle theme',"write('theme',document.body.className?'':'dark');render()")+'</div>')+panel('Google Sheets','<div class=stack><p id=cloudtext>'+syncLabel()+'</p><small>Auto-sync checks every 20 seconds while this tab is active and resumes after a reload while your Google session is valid. Use a private browser profile. Disconnect to stop automatic reconnection.</small><label><span><input type=checkbox '+(read("renew")!=="0"?"checked":"")+' onchange="write(&quot;renew&quot;,this.checked?1:0)"> Renew Google access on my next edit when needed</span></label><small>Google may briefly open a sign-in window. Your changes stay on this device until synced.</small>'+field('Google OAuth client ID','client',read('client')||'')+field('Spreadsheet ID','sheet',read('sheet')||'')+'<div class=wrap>'+B('Connect Google','connect()','primary')+B('Create new spreadsheet','connect(true)')+B('Sync now','sync()')+B('Disconnect','disconnect()')+'</div><small>Create once with the owner’s Google account. This ignores the old spreadsheet ID. Other devices should connect using the new ID. The Sheets permission covers all spreadsheets accessible to the account.</small>'+(read('created')&&read('created')==read('sheet')?'<a target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(read('created'))+'/edit">Open new spreadsheet to share</a>':'')+'</div>')+panel('Guest import & backups','<div class=wrap>'+B('Guest CSV / template','guestCSV()')+B('Back up all plans','backup()')+B(demo?'Exit demo':'Explore demo','testData()')+'</div><label class=sp>Import guests (.xlsx or CSV) or restore a JSON backup<input type=file accept=".xlsx,.csv,.json" onchange="importFile(this.files[0])"></label><small>Use the template headings on the first sheet. Adults includes the main guest. Each child uses one seat.</small>')+panel('Recent changes',D.log.slice(0,30).map(([t,a,m])=>'<p>'+E(m)+' <small>'+E(a)+' · '+new Date(t).toLocaleString()+'</small></p>').join('')||'No changes yet.')}
 let token='',busy=false,timer,cloud='Saved on this device',root='',sheets={},rev=+(read('revision')||0)
+let expires=0,expiryTimer,connecting=false,paused=false,restoring=false,retryAt=0,failures=0,attempt=0,loadingGoogle=false
+const sessionKey=ns+'tab-session',configured=()=>!!read('client')&&!!read('sheet')&&read('paused')!=='1'
 function syncLabel(){return demo?'Sample wedding':E(cloud)}
-function cloudState(t){cloud=t;for(let e of $$('#sync,#cloudtext'))e.textContent=t}
-function changed(){dirty=true;write('pending','1');if(token){cloudState('Pending sync');clearTimeout(timer);timer=setTimeout(sync,1200)}}
-function disconnect(){token='';cloudState('Local only')}
+function connectionUI(){
+ const banner=$('#connection')
+ if(!banner)return
+ const ready=!demo&&!restoring&&!token&&!connecting&&configured()
+ banner.hidden=!ready
+ if(ready){
+ banner.innerHTML='<span>'+E(read('pending')?'Changes saved locally. ': '')+E(paused?cloud:'Resume Google Sheets sync')+'</span>'+B('Reconnect','connect(false,true)','primary mini')
+ }
+}
+function cloudState(t){cloud=t;for(let e of $$('#sync,#cloudtext'))e.textContent=demo?'Sample wedding':t;connectionUI()}
+function changed(){
+ dirty=true;write('pending','1')
+ if(token&&Date.now()>=expires)expire()
+ if(token){cloudState(navigator.onLine?'Pending sync':'Offline · changes saved locally');clearTimeout(timer);timer=setTimeout(tick,1200)}
+ else{
+ connectionUI()
+ if(configured()&&!restoring&&!connecting&&!paused&&read('renew')!=='0'&&navigator.onLine&&navigator.userActivation?.isActive&&window.google?.accounts?.oauth2)connect(false,true)
+ }
+}
+// Keep the short-lived grant encrypted in this tab. No long-lived Google credential is stored.
+async function wrappingKey(){
+ const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ return new Promise((resolve,reject)=>{
+  const open=indexedDB.open(ns+'session-keys',1)
+  open.onupgradeneeded=()=>open.result.createObjectStore('keys')
+  open.onerror=open.onblocked=()=>reject(Error('Key store unavailable'))
+  open.onsuccess=()=>{
+   const db=open.result,tx=db.transaction('keys','readwrite'),store=tx.objectStore('keys'),get=store.get('tab')
+   get.onsuccess=()=>{if(!get.result)store.add(key,'tab')}
+   tx.oncomplete=()=>{db.close();resolve(get.result||key)}
+   tx.onabort=()=>{db.close();reject(Error('Key store unavailable'))}
+  }
+ })
+}
+const binding=()=>new TextEncoder().encode(JSON.stringify([location.pathname,read('client'),read('sheet'),read('generation')]))
+async function remember(){
+ if(!expires||!token)return
+ let grant=token,version=attempt
+ try{
+  const iv=crypto.getRandomValues(new Uint8Array(12)),key=await wrappingKey()
+  const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:binding()},key,new TextEncoder().encode(JSON.stringify({grant,expires})))
+  if(version===attempt&&token===grant)sessionStorage.setItem(sessionKey,JSON.stringify([[...iv],[...new Uint8Array(bytes)]]))
+ }catch{if(version===attempt)notify('Tab storage unavailable. Reloading may require sign-in.')}
+}
+function forget(){clearTimeout(expiryTimer);token='';expires=0;try{sessionStorage.removeItem(sessionKey)}catch{}}
+function expire(){forget();cloudState('Google session expired · saved locally')}
+function scheduleExpiry(){clearTimeout(expiryTimer);if(expires)expiryTimer=setTimeout(expire,Math.max(0,expires-Date.now()))}
+function disconnect(local=true){
+ ++attempt;connecting=restoring=false;clearTimeout(timer);forget();paused=true
+ if(local){write('paused','1');write('generation',uid())}
+ cloudState('Disconnected · saved on this device')
+}
+async function resume(){
+ if(!configured()){forget();return}
+ restoring=true;loadGoogle(false);const version=attempt
+ try{
+  const cached=sessionStorage.getItem(sessionKey)
+  if(!cached)return
+  const [iv,bytes]=JSON.parse(cached)
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(iv),additionalData:binding()},await wrappingKey(),new Uint8Array(bytes))
+  const session=JSON.parse(new TextDecoder().decode(plain))
+  if(version!==attempt||!configured())return
+  if(session.expires>Date.now()&&session.grant){
+   root=endpoint+'/'+read('sheet');expires=session.expires;token=session.grant;scheduleExpiry()
+  }else forget()
+ }catch{if(version===attempt)forget()}
+ finally{
+  if(version===attempt){
+   restoring=false;cloudState(token?'Checking Sheets…':'Saved locally · reconnect to sync')
+   if(token)tick()
+  }
+ }
+}
+function tick(){
+ if(!token||busy||demo||connecting||document.hidden)return
+ if(expires&&Date.now()>=expires)return expire()
+ if(!navigator.onLine)return cloudState('Offline · retrying when online')
+ if(Date.now()>=retryAt)sync()
+}
 const endpoint='https://sheets.googleapis.com/v4/spreadsheets'
 async function api(path,body,base=root){
- let r=await fetch(base+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
+ let r=await fetch(base+path,{signal:AbortSignal.timeout(25000),method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
  if(!r.ok){
  let e=(await r.json().catch(()=>({}))).error||{},reason=e.details?.find(x=>x.reason)?.reason
  let message=({SERVICE_DISABLED:'Enable Google Sheets API in the client project',ACCESS_TOKEN_SCOPE_INSUFFICIENT:'Reconnect and grant Google Sheets permission',RATE_LIMIT_EXCEEDED:'Wait and retry'})[reason]||({401:'Sign-in expired. Reconnect Google',403:base==endpoint?'Check Sheets permission and account restrictions':'Check the signed-in account, spreadsheet sharing and Sheets permission',404:'Check spreadsheet ID and sharing'})[r.status]||'Check settings and reconnect'
- throw Error('Google '+r.status+' · '+message+(reason?' ('+reason+')':''))
+ throw Object.assign(Error('Google '+r.status+' · '+message+(reason?' ('+reason+')':'')),{status:r.status,reason})
  }
  return r.json()
 }
@@ -173,21 +251,35 @@ function emptyWorkbook(){
 }
 function loadGoogle(resume){
  if(window.google?.accounts?.oauth2)return true
+ if(loadingGoogle){if(resume)notify('Google sign-in is loading. Please try again.');return}
+ if(!navigator.onLine)return
+ loadingGoogle=true
  let s=document.createElement('script');s.src='https://accounts.google.com/gsi/client'
- s.onload=()=>{if(resume)notify('Google ready. Click the same button again.')};s.onerror=()=>{if(resume)notify('Could not load Google sign-in')};document.head.append(s)
+ s.onload=()=>{loadingGoogle=false;if(resume)notify('Google ready. Click the same button again.')}
+ s.onerror=()=>{loadingGoogle=false;if(resume)notify('Could not load Google sign-in')}
+ document.head.append(s)
 }
-async function connect(create=false){
- if(demo||busy)return notify('Exit demo or wait for sync')
- let id=$('[name=client]').value.trim(),db=$('[name=sheet]').value.trim()
+async function connect(create=false,renew=false){
+ if(demo||busy||connecting||restoring)return notify('Exit demo or wait for sync')
+ let id=renew?read('client'):$('[name=client]').value.trim(),db=renew?read('sheet'):$('[name=sheet]').value.trim()
  if(location.protocol!='https:'&&location.hostname!='localhost')return alert('Google sign-in needs a hosted HTTPS page or localhost.')
- if(!id.endsWith('.apps.googleusercontent.com')||(!create&&!/^[-\w]+$/.test(db)))return alert('Enter a valid Google OAuth client ID'+(create?'':' and spreadsheet ID'))
- write('client',id)
+ if(!id?.endsWith('.apps.googleusercontent.com')||(!create&&(!db||!/^[-\w]+$/.test(db))))return alert('Enter a valid Google OAuth client ID'+(create?'':' and spreadsheet ID'))
  if(!loadGoogle(true))return
  if(create&&!confirm('Create a new wedding spreadsheet in the Google account you choose? The old file will stay untouched. Only one planner should do this.'))return
- token=''
- google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/spreadsheets',prompt:'select_account consent',callback:async r=>{
- if(!r.access_token||demo||busy)return notify('Google connection cancelled or busy')
+ const version=++attempt
+ connecting=true;paused=false;forget();cloudState('Waiting for Google…')
+ const cancel=()=>{
+  if(version!==attempt)return
+  ++attempt;connecting=false;paused=true;cloudState('Sign-in paused · saved locally');notify('Use Reconnect to resume Google sync')
+ }
+ let watchdog=setTimeout(cancel,120000)
+ try{
+ google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/spreadsheets',prompt:renew?'':'select_account',error_callback:()=>{clearTimeout(watchdog);cancel()},callback:async r=>{
+ clearTimeout(watchdog)
+ if(version!==attempt)return
+ if(!r.access_token||demo||busy)return cancel()
  token=r.access_token
+ expires=Date.now()+Math.max(0,Number(r.expires_in||3600)-30)*1000
  if(create){
  busy=true;cloudState('Creating spreadsheet…')
  try{
@@ -195,28 +287,57 @@ async function connect(create=false){
  db=result.spreadsheetId
  if(!db)throw Error('No spreadsheet ID returned. Check Drive before retrying.')
  write('created',db)
- }catch(e){token='';cloudState('Local only · '+e.message);return notify(cloud)}
+ }catch(e){forget();connecting=false;paused=true;cloudState('Local only · '+e.message);return notify(cloud)}
  finally{busy=false}
  }
+ if(version!==attempt||!token)return
  root=endpoint+'/'+db
+ write('client',id)
  if(read('sheet')!=db){rev=0;write('sheet',db);write('revision','0')}
- if(page=='Settings')render()
+ write('paused','0');failures=0;retryAt=0;connecting=false
+ scheduleExpiry();remember()
+ if(page=='Settings'&&!dlg.open)render()
  cloudState('Connecting to Sheets…')
  await sync(true)
  }}).requestAccessToken()
+ }catch{clearTimeout(watchdog);cancel()}
 }
 function dataRows(){let str=JSON.stringify(D),parts=Array.from(str.matchAll(/[\s\S]{1,30000}/gu),z=>[z[0]]);return {Guests:G.map(g=>[g.id,g.name,party(g),g.side,name(g.cat),g.tags.map(name).join(', '),g.a,g.c,g.priority,g.phone,g.notes]),Categories:C.map(c=>[c.name,c.limit,c.color]),Plans:D.plans.flatMap(p=>G.filter(g=>p.qty[g.id]).map(g=>{let r=p.qty[g.id];return [p.name,g.name,r.a,r.c,!!r.sent,r.yes,r.in||0,r.extra||0,!!r.lock]})),Seating:D.plans.flatMap(p=>p.layouts.flatMap(l=>Object.entries(l.seats).map(([k,v])=>[p.name,l.name,l.items.find(t=>t.id==k.split('/')[0])?.name,k.split('/')[1],who(v),!!l.locks[k]]))),History:D.log,State:parts.map(([s],i)=>[i?'':rev+1,i?'':parts.length,s])}}
-async function sync(first=false){if(demo||busy||dlg.open)return;if(!token)return notify('Connect Google first');busy=true;let before=JSON.stringify(D);try{let meta=await api('?fields=sheets(properties(sheetId,title,gridProperties)),namedRanges(namedRangeId,name)');sheets=Object.fromEntries(meta.sheets.map(s=>[s.properties.title,s.properties]));if(!['Guide','Guests','Plans','Categories','History','Seating','State'].every(k=>sheets[k]))throw Error('Wrong spreadsheet')
-let remote=+(await api('/values/State!A2')).values[0][0];if(demo||before!=JSON.stringify(D)||dlg.open)return
-if(remote!=rev&&remote>0){if(read('pending')&&!confirm('Newer shared plan found. Download this local copy and load the shared version? Cancel to stay local.')){disconnect();return}if(read('pending'))backup();let rows=(await api('/values/State!A2:C')).values;if(before!=JSON.stringify(D)||demo||dlg.open)return;let d=valid(JSON.parse(rows.slice(0,+rows[0][1]).map(r=>r[2]).join('')));D=d;pi=li=0;undo=[];redo=[];write(KEY,JSON.stringify(D));rev=+rows[0][0];write('revision',rev);localStorage.removeItem(ns+'pending');render()}
+async function sync(first=false){if(demo||busy||dlg.open)return;if(!token){if(configured())return connect(false,true);return notify('Connect Google first')}
+if(root!==endpoint+'/'+read('sheet'))return disconnect(false)
+if(!navigator.onLine)return cloudState('Offline · retrying when online')
+busy=true;let version=attempt;let before=JSON.stringify(D);try{let meta=await api('?fields=sheets(properties(sheetId,title,gridProperties)),namedRanges(namedRangeId,name)');sheets=Object.fromEntries(meta.sheets.map(s=>[s.properties.title,s.properties]));if(!['Guide','Guests','Plans','Categories','History','Seating','State'].every(k=>sheets[k]))throw Error('Wrong spreadsheet')
+let remote=+(await api('/values/State!A2')).values[0][0];if(version!==attempt||demo||before!=JSON.stringify(D)||dlg.open)return
+if(remote!=rev&&remote>0){
+if(remote<rev)throw Error('Shared revision is older. Check the spreadsheet before reconnecting.')
+if(read('pending')&&!confirm('Newer shared plan found. Download this local copy and load the shared version? Cancel to stay local.')){disconnect();return}if(read('pending'))backup();let rows=(await api('/values/State!A2:C')).values;if(version!==attempt||before!=JSON.stringify(D)||demo||dlg.open)return;let d=valid(JSON.parse(rows.slice(0,+rows[0][1]).map(r=>r[2]).join('')));D=d;pi=li=0;undo=[];redo=[];write(KEY,JSON.stringify(D));rev=+rows[0][0];write('revision',rev);localStorage.removeItem(ns+'pending');render()}
 else if(remote===rev&&(!rev||read('pending'))){if(!rev&&!confirm('Initialize the blank wedding database with this local planner? '+G.length+' invitations, '+D.plans.length+' plans.'))return disconnect();let range={sheetId:sheets.State.sheetId,startRowIndex:1,endRowIndex:2,startColumnIndex:0,endColumnIndex:1},requests=[]
 if(rev){let marker=meta.namedRanges?.find(z=>z.name=='WeddingRevision_'+rev);if(!marker)throw Error('Revision changed. Sync again.');requests.push({deleteNamedRange:{namedRangeId:marker.namedRangeId}})}
 requests.push({addNamedRange:{namedRange:{name:'WeddingRevision_'+(rev+1),range}}})
 for(let [title,rows] of Object.entries(dataRows())){let s=sheets[title],height=rows.length+1;if(height>s.gridProperties.rowCount)requests.push({appendDimension:{sheetId:s.sheetId,dimension:'ROWS',length:height-s.gridProperties.rowCount}})
 requests.push({updateCells:{range:{sheetId:s.sheetId,startRowIndex:1},fields:'userEnteredValue',rows:rows.map(r=>({values:r.map(x=>({userEnteredValue:typeof x=='number'?{numberValue:x}:typeof x=='boolean'?{boolValue:x}:{stringValue:String(x??'')}}))}))}})}
-await api(':batchUpdate',{requests});write('revision',++rev);if(!demo&&before==JSON.stringify(D))localStorage.removeItem(ns+'pending')}
-else if(remote!==rev)throw Error('Revision mismatch. Reconnect.');cloudState(read('pending')?'Pending sync':'Synced with Sheets')}catch(e){token='';cloudState('Local only · '+e.message);notify(cloud)}finally{busy=false}}
-setInterval(()=>{if(token&&!document.hidden)sync()},20000)
-window.onstorage=e=>{if(e.key==ns+KEY&&!demo&&e.newValue){if(dlg.open)closeDlg();D=JSON.parse(e.newValue);undo=[];redo=[];render();notify('Updated from another tab')}}
-bind();render()
+await api(':batchUpdate',{requests});if(version!==attempt||root!==endpoint+'/'+read('sheet'))return;write('revision',++rev);if(!demo&&before==JSON.stringify(D))localStorage.removeItem(ns+'pending')}
+else if(remote!==rev)throw Error('Revision mismatch. Reconnect.');failures=retryAt=0
+if(token)cloudState(read('pending')?'Pending sync':'Synced with Sheets')
+}catch(e){
+ if(version!==attempt)return
+ if(e.status==401){expire();return}
+ if(e.status===429||e.status>=500||/RATE_LIMIT/.test(e.reason)||e.name==='TimeoutError'||(e instanceof TypeError&&/fetch|network|load failed/i.test(e.message))||e.message.startsWith('Revision changed')){
+  let delay=Math.min(120,5*2**Math.min(5,failures++))
+  retryAt=Date.now()+delay*1000
+  cloudState('Saved locally · retrying sync in '+delay+'s')
+  clearTimeout(timer);timer=setTimeout(tick,delay*1000+30)
+ }else{forget();paused=true;cloudState('Local only · '+e.message);notify(cloud)}
+}finally{busy=false}}
+setInterval(tick,20000)
+window.addEventListener('online',()=>{retryAt=0;if(configured()&&!token)loadGoogle(false);tick()})
+window.addEventListener('offline',()=>{if(token)cloudState('Offline · retrying when online')})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})
+window.addEventListener('pageshow',e=>{if(e.persisted)tick()})
+window.onstorage=e=>{
+ if(e.key==ns+'generation'||e.key==ns+'sheet'||e.key==ns+'client'||e.key==ns+'paused'&&e.newValue==='1')disconnect(false)
+ if(e.key==ns+'revision')rev=+(read('revision')||0)
+ if(e.key==ns+KEY&&!demo&&e.newValue){if(dlg.open)closeDlg();D=JSON.parse(e.newValue);undo=[];redo=[];render();notify('Updated from another tab')}
+}
+bind();render();resume()
 </script></html>
